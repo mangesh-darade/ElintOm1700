@@ -1,5 +1,6 @@
 <?php defined('BASEPATH') OR exit('No direct script access allowed');
 
+#[\AllowDynamicProperties] // PHP 8.2+ compatibility: Allow dynamic properties for CodeIgniter's loader system
 class MY_Controller extends CI_Controller {
 
     function __construct()

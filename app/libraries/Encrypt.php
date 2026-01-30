@@ -28,19 +28,24 @@ class CI_Encrypt {
 	var $CI;
 	var $encryption_key	= '';
 	var $_hash_type	= 'sha1';
-	var $_mcrypt_exists = FALSE;
-	var $_mcrypt_cipher;
-	var $_mcrypt_mode;
+	var $_openssl_exists = FALSE;
+	var $_openssl_cipher = 'AES-256-CBC';
+	var $_openssl_method;
 	/**
 	 * Constructor
 	 *
-	 * Simply determines whether the mcrypt library exists.
+	 * Determines whether OpenSSL library exists (required for PHP 8+).
+	 * Falls back to XOR encoding if OpenSSL is not available.
 	 *
 	 */
 	public function __construct()
 	{
 		$this->CI =& get_instance();
-		$this->_mcrypt_exists = ( ! function_exists('mcrypt_encrypt')) ? FALSE : TRUE;
+		// Check for OpenSSL instead of deprecated mcrypt (PHP 8 compatibility)
+		$this->_openssl_exists = (function_exists('openssl_encrypt') && function_exists('openssl_decrypt')) ? TRUE : FALSE;
+		if (!$this->_openssl_exists) {
+			log_message('warning', "OpenSSL not available. Encryption will use XOR method (less secure).");
+		}
 		log_message('debug', "Encrypt Class Initialized");
 	}
 	// --------------------------------------------------------------------
@@ -103,9 +108,9 @@ class CI_Encrypt {
 	function encode($string, $key = '')
 	{
 		$key = $this->get_key($key);
-		if ($this->_mcrypt_exists === TRUE)
+		if ($this->_openssl_exists === TRUE)
 		{
-			$enc = $this->mcrypt_encode($string, $key);
+			$enc = $this->openssl_encode($string, $key);
 		}
 		else
 		{
@@ -132,9 +137,9 @@ class CI_Encrypt {
 			return FALSE;
 		}
 		$dec = base64_decode($string);
-		if ($this->_mcrypt_exists === TRUE)
+		if ($this->_openssl_exists === TRUE)
 		{
-			if (($dec = $this->mcrypt_decode($dec, $key)) === FALSE)
+			if (($dec = $this->openssl_decode($dec, $key)) === FALSE)
 			{
 				return FALSE;
 			}
@@ -162,33 +167,25 @@ class CI_Encrypt {
 	 * @param	string
 	 * @return	string
 	 */
-	function encode_from_legacy($string, $legacy_mode = MCRYPT_MODE_ECB, $key = '')
+	function encode_from_legacy($string, $legacy_mode = NULL, $key = '')
 	{
-		if ($this->_mcrypt_exists === FALSE)
+		// Legacy mcrypt mode is no longer supported in PHP 8
+		// This function now converts from XOR encoding to OpenSSL encoding
+		if ($this->_openssl_exists === FALSE)
 		{
-			log_message('error', 'Encoding from legacy is available only when Mcrypt is in use.');
+			log_message('error', 'Encoding from legacy requires OpenSSL (PHP 8 compatibility).');
 			return FALSE;
 		}
-		// decode it first
-		// set mode temporarily to what it was when string was encoded with the legacy
-		// algorithm - typically MCRYPT_MODE_ECB
-		$current_mode = $this->_get_mode();
-		$this->set_mode($legacy_mode);
+		// Try to decode using XOR first (legacy method)
 		$key = $this->get_key($key);
 		if (preg_match('/[^a-zA-Z0-9\/\+=]/', $string))
 		{
 			return FALSE;
 		}
 		$dec = base64_decode($string);
-		if (($dec = $this->mcrypt_decode($dec, $key)) === FALSE)
-		{
-			return FALSE;
-		}
 		$dec = $this->_xor_decode($dec, $key);
-		// set the mcrypt mode back to what it should be, typically MCRYPT_MODE_CBC
-		$this->set_mode($current_mode);
-		// and re-encode
-		return base64_encode($this->mcrypt_encode($dec, $key));
+		// Re-encode using OpenSSL
+		return base64_encode($this->openssl_encode($dec, $key));
 	}
 	// --------------------------------------------------------------------
 	/**
@@ -262,8 +259,53 @@ class CI_Encrypt {
 	}
 	// --------------------------------------------------------------------
 	/**
-	 * Encrypt using Mcrypt
+	 * Encrypt using OpenSSL (PHP 8 compatible)
 	 *
+	 * @access	public
+	 * @param	string
+	 * @param	string
+	 * @return	string
+	 */
+	function openssl_encode($data, $key)
+	{
+		$iv_length = openssl_cipher_iv_length($this->_openssl_cipher);
+		$init_vect = openssl_random_pseudo_bytes($iv_length);
+		$encrypted = openssl_encrypt($data, $this->_openssl_cipher, $key, OPENSSL_RAW_DATA, $init_vect);
+		if ($encrypted === FALSE) {
+			return FALSE;
+		}
+		return $this->_add_cipher_noise($init_vect.$encrypted, $key);
+	}
+	// --------------------------------------------------------------------
+	/**
+	 * Decrypt using OpenSSL (PHP 8 compatible)
+	 *
+	 * @access	public
+	 * @param	string
+	 * @param	string
+	 * @return	string
+	 */
+	function openssl_decode($data, $key)
+	{
+		$data = $this->_remove_cipher_noise($data, $key);
+		$iv_length = openssl_cipher_iv_length($this->_openssl_cipher);
+		if ($iv_length > strlen($data))
+		{
+			return FALSE;
+		}
+		$init_vect = substr($data, 0, $iv_length);
+		$data = substr($data, $iv_length);
+		$decrypted = openssl_decrypt($data, $this->_openssl_cipher, $key, OPENSSL_RAW_DATA, $init_vect);
+		if ($decrypted === FALSE) {
+			return FALSE;
+		}
+		return rtrim($decrypted, "\0");
+	}
+	// --------------------------------------------------------------------
+	/**
+	 * Encrypt using Mcrypt (deprecated - kept for backward compatibility)
+	 * 
+	 * @deprecated Use openssl_encode() instead. This method will not work in PHP 8.
 	 * @access	public
 	 * @param	string
 	 * @param	string
@@ -271,14 +313,17 @@ class CI_Encrypt {
 	 */
 	function mcrypt_encode($data, $key)
 	{
-		$init_size = mcrypt_get_iv_size($this->_get_cipher(), $this->_get_mode());
-		$init_vect = mcrypt_create_iv($init_size, MCRYPT_RAND);
-		return $this->_add_cipher_noise($init_vect.mcrypt_encrypt($this->_get_cipher(), $key, $data, $this->_get_mode(), $init_vect), $key);
+		// Fallback to OpenSSL if mcrypt is not available
+		if (!$this->_openssl_exists) {
+			return $this->_xor_encode($data, $key);
+		}
+		return $this->openssl_encode($data, $key);
 	}
 	// --------------------------------------------------------------------
 	/**
-	 * Decrypt using Mcrypt
-	 *
+	 * Decrypt using Mcrypt (deprecated - kept for backward compatibility)
+	 * 
+	 * @deprecated Use openssl_decode() instead. This method will not work in PHP 8.
 	 * @access	public
 	 * @param	string
 	 * @param	string
@@ -286,15 +331,11 @@ class CI_Encrypt {
 	 */
 	function mcrypt_decode($data, $key)
 	{
-		$data = $this->_remove_cipher_noise($data, $key);
-		$init_size = mcrypt_get_iv_size($this->_get_cipher(), $this->_get_mode());
-		if ($init_size > strlen($data))
-		{
-			return FALSE;
+		// Fallback to OpenSSL if mcrypt is not available
+		if (!$this->_openssl_exists) {
+			return $this->_xor_decode($data, $key);
 		}
-		$init_vect = substr($data, 0, $init_size);
-		$data = substr($data, $init_size);
-		return rtrim(mcrypt_decrypt($this->_get_cipher(), $key, $data, $this->_get_mode(), $init_vect), "\0");
+		return $this->openssl_decode($data, $key);
 	}
 	// --------------------------------------------------------------------
 	/**
@@ -357,57 +398,53 @@ class CI_Encrypt {
 	}
 	// --------------------------------------------------------------------
 	/**
-	 * Set the Mcrypt Cipher
+	 * Set the OpenSSL Cipher (PHP 8 compatible)
 	 *
 	 * @access	public
-	 * @param	constant
-	 * @return	string
+	 * @param	string	Cipher method (e.g., 'AES-256-CBC', 'AES-128-CBC')
+	 * @return	void
 	 */
 	function set_cipher($cipher)
 	{
-		$this->_mcrypt_cipher = $cipher;
+		$this->_openssl_cipher = $cipher;
 	}
 	// --------------------------------------------------------------------
 	/**
-	 * Set the Mcrypt Mode
+	 * Set the Mcrypt Mode (deprecated - kept for backward compatibility)
 	 *
+	 * @deprecated This method is kept for backward compatibility but does nothing in PHP 8.
 	 * @access	public
 	 * @param	constant
-	 * @return	string
+	 * @return	void
 	 */
 	function set_mode($mode)
 	{
-		$this->_mcrypt_mode = $mode;
+		// No-op for PHP 8 compatibility
+		log_message('debug', 'set_mode() is deprecated. Use set_cipher() for OpenSSL.');
 	}
 	// --------------------------------------------------------------------
 	/**
-	 * Get Mcrypt cipher Value
+	 * Get OpenSSL cipher Value
 	 *
 	 * @access	private
 	 * @return	string
 	 */
 	function _get_cipher()
 	{
-		if ($this->_mcrypt_cipher == '')
-		{
-			$this->_mcrypt_cipher = MCRYPT_RIJNDAEL_256;
-		}
-		return $this->_mcrypt_cipher;
+		return $this->_openssl_cipher;
 	}
 	// --------------------------------------------------------------------
 	/**
-	 * Get Mcrypt Mode Value
+	 * Get Mcrypt Mode Value (deprecated - kept for backward compatibility)
 	 *
+	 * @deprecated This method is kept for backward compatibility but returns NULL in PHP 8.
 	 * @access	private
 	 * @return	string
 	 */
 	function _get_mode()
 	{
-		if ($this->_mcrypt_mode == '')
-		{
-			$this->_mcrypt_mode = MCRYPT_MODE_CBC;
-		}
-		return $this->_mcrypt_mode;
+		// Return NULL for PHP 8 compatibility
+		return NULL;
 	}
 	// --------------------------------------------------------------------
 	/**

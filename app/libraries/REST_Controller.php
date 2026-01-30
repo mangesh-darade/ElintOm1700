@@ -600,11 +600,11 @@ abstract class REST_Controller extends \CI_Controller {
      */
     protected function preflight_checks()
     {
-        // Check to see if PHP is equal to or greater than 5.4.x
-        if (is_php('5.4') === FALSE)
+        // Check to see if PHP is equal to or greater than 7.4.x (minimum for PHP 8 compatibility)
+        if (is_php('7.4') === FALSE)
         {
-            // CodeIgniter 3 is recommended for v5.4 or above
-            throw new Exception('Using PHP v'.PHP_VERSION.', though PHP v5.4 or greater is required');
+            // CodeIgniter 3 with PHP 8 compatibility requires PHP 7.4 or above
+            throw new Exception('Using PHP v'.PHP_VERSION.', though PHP v7.4 or greater is required for PHP 8 compatibility');
         }
 
         // Check to see if this is CI 3.x

@@ -3,6 +3,7 @@
 class Apicrypter  {
     private $iv  = 'fdsfds85435nfdfs'; #Same as in JAVA
     private $key = '89432hjfsd891787'; #Same as in JAVA
+    private $cipher = 'AES-128-CBC';
 
     public function __construct() {
     }
@@ -10,23 +11,24 @@ class Apicrypter  {
     public function encrypt($str) { 
 	  $str = $this->pkcs5_pad($str);   
 	  $iv = $this->iv; 
-	  $td = mcrypt_module_open('rijndael-128', '', 'cbc', $iv); 
-	  mcrypt_generic_init($td, $this->key, $iv);
-	  $encrypted = mcrypt_generic($td, $str); 
-	  mcrypt_generic_deinit($td);
-	  mcrypt_module_close($td); 
+	  // Use OpenSSL instead of deprecated mcrypt
+	  $encrypted = openssl_encrypt($str, $this->cipher, $this->key, OPENSSL_RAW_DATA, $iv);
+	  if ($encrypted === false) {
+	      return false;
+	  }
 	  return bin2hex($encrypted);
     }
 
     public function decrypt($code) { 
 	  $code = $this->hex2bin($code);
 	  $iv = $this->iv; 
-	  $td = mcrypt_module_open('rijndael-128', '', 'cbc', $iv); 
-	  mcrypt_generic_init($td, $this->key, $iv);
-	  $decrypted = mdecrypt_generic($td, $code); 
-	  mcrypt_generic_deinit($td);
-	  mcrypt_module_close($td); 
-	  $ut =  utf8_encode(trim($decrypted));
+	  // Use OpenSSL instead of deprecated mcrypt
+	  $decrypted = openssl_decrypt($code, $this->cipher, $this->key, OPENSSL_RAW_DATA, $iv);
+	  if ($decrypted === false) {
+	      return false;
+	  }
+	  // Fixed: Replaced deprecated utf8_encode() with mb_convert_encoding for PHP 8.2+ compatibility
+	  $ut = mb_convert_encoding(trim($decrypted), 'UTF-8', 'UTF-8');
 	  return $this->pkcs5_unpad($ut);
     }
 
@@ -45,7 +47,8 @@ class Apicrypter  {
     }
 
     protected function pkcs5_unpad($text) {
-	  $pad = ord($text{strlen($text)-1});
+	  // Fixed: Changed deprecated $text{...} to $text[...] for PHP 8 compatibility
+	  $pad = ord($text[strlen($text)-1]);
 	  if ($pad > strlen($text)) {
 	      return false;	
 	  }

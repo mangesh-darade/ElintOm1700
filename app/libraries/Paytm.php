@@ -29,28 +29,26 @@ class Paytm {
 
     function encrypt_e($input, $ky) {
 	$key = $ky;
-	$size = mcrypt_get_block_size(MCRYPT_RIJNDAEL_128, 'cbc');
-	$input = $this->pkcs5_pad_e($input, $size);
-	$td = mcrypt_module_open(MCRYPT_RIJNDAEL_128, '', 'cbc', '');
 	$iv = "@@@@&&&&####$$$$";
-	mcrypt_generic_init($td, $key, $iv);
-	$data = mcrypt_generic($td, $input);
-	mcrypt_generic_deinit($td);
-	mcrypt_module_close($td);
+	// Use OpenSSL instead of deprecated mcrypt for PHP 8 compatibility
+	$input = $this->pkcs5_pad_e($input, 16); // AES-128 block size is 16
+	$data = openssl_encrypt($input, 'AES-128-CBC', $key, OPENSSL_RAW_DATA, $iv);
+	if ($data === false) {
+	    return false;
+	}
 	$data = base64_encode($data);
 	return $data;
     }
 
     function decrypt_e($crypt, $ky) {
-
             $crypt = base64_decode($crypt);
             $key = $ky;
-            $td = mcrypt_module_open(MCRYPT_RIJNDAEL_128, '', 'cbc', '');
             $iv = "@@@@&&&&####$$$$";
-            mcrypt_generic_init($td, $key, $iv);
-            $decrypted_data = mdecrypt_generic($td, $crypt);
-            mcrypt_generic_deinit($td);
-            mcrypt_module_close($td);
+            // Use OpenSSL instead of deprecated mcrypt for PHP 8 compatibility
+            $decrypted_data = openssl_decrypt($crypt, 'AES-128-CBC', $key, OPENSSL_RAW_DATA, $iv);
+            if ($decrypted_data === false) {
+                return false;
+            }
             $decrypted_data = $this->pkcs5_unpad_e($decrypted_data);
             $decrypted_data = rtrim($decrypted_data);
             return $decrypted_data;
@@ -62,7 +60,8 @@ class Paytm {
     }
 
     function pkcs5_unpad_e($text) {
-            $pad = ord($text{strlen($text) - 1});
+            // Fixed: Changed deprecated $text{...} to $text[...] for PHP 8 compatibility
+            $pad = ord($text[strlen($text) - 1]);
             if ($pad > strlen($text))
                     return false;
             return substr($text, 0, -1 * $pad);

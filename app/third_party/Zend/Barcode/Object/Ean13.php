@@ -166,7 +166,8 @@ class Zend_Barcode_Object_Ean13 extends Zend_Barcode_Object_ObjectAbstract
         $checksum = 0;
 
         for ($i = strlen($text); $i > 0; $i --) {
-            $checksum += intval($text{$i - 1}) * $factor;
+            // Fixed: Changed deprecated $text{...} to $text[...] for PHP 8 compatibility
+            $checksum += intval($text[$i - 1]) * $factor;
             $factor    = 4 - $factor;
         }
 
@@ -196,7 +197,7 @@ class Zend_Barcode_Object_Ean13 extends Zend_Barcode_Object_ObjectAbstract
             $leftPosition = $this->getQuietZone() - $characterWidth;
             for ($i = 0; $i < $this->_barcodeLength; $i ++) {
                 $this->_addText(
-                    $text{$i},
+                    $text[$i], // Fixed: Changed deprecated $text{...} to $text[...] for PHP 8 compatibility
                     $this->_fontSize * $this->_factor,
                     $this->_rotate(
                         $leftPosition,

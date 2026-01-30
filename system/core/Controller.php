@@ -50,6 +50,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * @author		EllisLab Dev Team
  * @link		https://codeigniter.com/userguide3/general/controllers.html
  */
+#[\AllowDynamicProperties] // PHP 8.2+ compatibility: Allow dynamic properties for CodeIgniter's loader system
 class CI_Controller {
 
 	/**
