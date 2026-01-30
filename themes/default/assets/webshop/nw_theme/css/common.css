@@ -1,0 +1,210 @@
+.erro-show {
+  display: block;
+}
+
+.error-hide {
+  display: none;
+}
+
+.error-text {
+  font-size: small;
+  display: none;
+}
+
+.error-validation {
+  display: block !important;
+}
+
+.category-contain > div img {
+  aspect-ratio: 1/ 1 !important;
+}
+
+@media (max-width: 990px) {
+  .show-my-account {
+    right: 54px !important;
+    display: inline !important;
+  }
+}
+
+.error-msg-login {
+  color: red;
+}
+
+/* #webshop_phone {
+} */
+
+#webshop_phone::-webkit-outer-spin-button,
+#webshop_phone::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#webshop_phone {
+  -moz-appearance: textfield;
+  width: 93%;
+}
+
+#bullet-points h2 {
+  color: #567c34;
+  font-size: 2.7rem;
+  margin-bottom: 0% !important;
+  margin-top: 0% !important;
+  line-height: 1.42857 !important;
+  font-weight: bold;
+}
+
+/* #bullet-points h2::before {
+  color: #567c34;
+  font-size: 0.5em;
+  content: "•";
+  margin-right: 1%;
+  text-align: center;
+} */
+
+#bullet-points h2:last-child {
+  display: none;
+}
+
+.bullet-head {
+  font-size: 1.5rem;
+  /* line-height: 22px; */
+  /* color: #567c34; */
+  /* margin: 10; */
+  /* text-align: left; */
+  font-weight: normal;
+  /* font-family: "Lato", sans-serif; */
+  margin-top: 0% !important;
+  margin-bottom: 2% !important;
+  line-height: 1.42857;
+}
+
+.bullet-head td {
+  border: solid 1px black !important;
+  padding: 1%;
+}
+
+.seal-img {
+  display: inline-block;
+  margin: 0 10px;
+}
+
+.text-ban-be {
+  text-align: center !important;
+}
+
+input[name="txtquanto"] {
+  padding: 0% !important;
+  padding-left: 5% !important;
+  /* text-align: center; */
+}
+
+#registerWithUs {
+  display: none;
+}
+
+#resend-otp-btn:hover {
+  cursor: pointer;
+}
+
+.error-msg {
+  color: #a94442;
+  /* text-align: center; */
+}
+
+.success-msg {
+  color: #567c34;
+}
+
+.warning-msg {
+}
+
+.shop-request-password {
+  width: 100%;
+}
+
+label[for="MobileNo"] {
+  padding: 0%;
+}
+
+label[for="otp-input"] {
+  padding: 0%;
+  text-align: center !important;
+}
+
+#otp-timer {
+  color: #337ab7;
+}
+
+#verify-otp-btn {
+  margin-right: 2%;
+}
+
+#reset-pass-div .form-group {
+  margin-bottom: 1%;
+}
+
+.tnc-heading {
+  font-size: 3rem;
+}
+
+.pp-heading {
+  font-size: 3rem;
+}
+
+.show-user {
+  position: absolute !important;
+  right: 131px !important;
+  top: 32.5% !important;
+  color: black !important;
+  /* font-weight: bold; */
+}
+
+.scrolly .show-user {
+  top: 26.3% !important;
+}
+
+.shipping-box {
+  height: 20vh !important;
+  word-wrap: break-word;
+}
+
+.underline:hover {
+  text-decoration: underline !important;
+}
+
+.p-error {
+  font-size: 1.2rem !important;
+}
+
+#ProductDetail {
+  /* text-align: center; */
+}
+
+.desc-pd {
+  font-weight: bold;
+  font-size: 1.7rem;
+}
+
+.product-tabs-nav {
+  font-size: 1.7rem;
+}
+
+/* Normalize image space without altering style */
+.product-category-alt .image {
+  height: 220px; /* small, consistent window for images */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fafafa; /* optional; subtle like current design */
+}
+.product-category-alt .image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain; /* keep proportions; no cropping */
+  display: block;
+}
+
+.productDescp {
+  font-weight: bold;
+  font-size: 1.7rem;
+}

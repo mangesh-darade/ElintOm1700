@@ -1,0 +1,343 @@
+/* === Scrollbar styling === */
+.variant-scroll-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding-bottom: 5px;
+    background: #fff;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+}
+
+/* === Table === */
+.variant-scroll-container .custom-table {
+    /* Trick: slightly wider than container, but not full page */
+    width: calc(100% + 150px);   /* gives half-column look */
+    max-width: none;             /* prevents squeezing */
+    border-collapse: collapse;
+    table-layout: fixed;         /* keeps columns aligned */
+    margin: 0;
+}
+
+/* === Table cells === */
+.variant-scroll-container .custom-table th,
+.variant-scroll-container .custom-table td {
+    min-width: 110px; /* adjust for your design */
+    text-align: center;
+    white-space: nowrap;
+    border: 1px solid #ddd;
+}
+
+/* === Scrollbar Styling === */
+.variant-scroll-container::-webkit-scrollbar {
+    height: 6px;
+}
+.variant-scroll-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+.variant-scroll-container::-webkit-scrollbar-thumb {
+    background: #428BCA;
+    border-radius: 4px;
+}
+
+.variant-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #2d6ca2;
+}
+
+.variant-scroll-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding-bottom: 6px;
+}
+
+/* Table header & cell styling */
+.custom-table th,
+.custom-table td {
+    text-align: center;
+    vertical-align: middle;
+    border: 1px solid #ddd !important;
+    background: #fff;
+    padding: 6px 8px;
+}
+
+
+.custom-table th.variant-col {
+    background-color: #428bca !important;
+    color: white;
+    min-width: 65px;   /* slightly narrower but still readable */
+    max-width: 80px;
+    font-size: 10.5px; /* 👈 smaller font for compact look */
+    font-weight: 600;
+    text-align: center;
+    vertical-align: middle;
+    padding: 4px 2px;
+    border-right: 1px solid #fff !important;
+    letter-spacing: 0.3px; /* makes text clearer when small */
+}
+
+.custom-table td.variant-cell {
+    min-width: 65px;
+    max-width: 80px;
+    font-size: 11px;
+    text-align: center;
+    vertical-align: middle;
+    padding: 4px 2px;
+}
+
+
+/* First cell diagonal design */
+.custom-table th.first-col {
+    /* background: linear-gradient(to bottom right, #40b960 50%, #428BCA 50%); */
+    color: white;
+    min-width: 150px;
+}
+
+/* Smooth scrollbar container */
+.variant-scroll-container::-webkit-scrollbar {
+    height: 8px;
+}
+.variant-scroll-container::-webkit-scrollbar-thumb {
+    background-color: #428bca;
+    border-radius: 10px;
+}
+.dropdown-section {
+    border: 2px solid #ccc;     
+    padding-bottom: 30px;             
+    border-radius: 6px;          
+    margin-bottom: 10px;   
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);      
+}
+.bootstrap-select.disabled .btn,
+.bootstrap-select .btn.disabled {
+    background-color: #eeeeee !important;
+    color: #777 !important;
+    border-color: #ccc !important;
+    cursor: not-allowed !important;
+    opacity: 1 !important;
+}
+.disabled-label {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+@media (max-width: 1361px) and (min-width: 1240px){
+.top-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 6% !important;
+    flex-wrap: nowrap;
+}
+}
+@media only screen and (min-width: 768px) and (max-width: 991px) { 
+.top-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 0% !important;
+    flex-wrap: nowrap;
+}
+}
+@media screen and (orientation:landscape) and (min-device-width: 280px) and (max-device-width: 930px) {
+.top-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 3% !important;
+    flex-wrap: nowrap;
+}
+}
+@media only screen and (min-width: 1024px) and (max-width: 1360px){
+.top-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 12% !important;
+    flex-wrap: nowrap;
+}
+#supplierDropdownContainer{
+    margin-left: 26%;
+}
+#resetFilters{
+    left: 19%!important;
+}
+}
+@media only screen and (min-width: 1361px) and (max-width: 1440px){
+.top-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 6% !important;
+    flex-wrap: nowrap;
+}
+#supplierDropdownContainer{
+    margin-left: 15%;
+}
+#resetFilters{
+    left: 21%!important;
+}
+}
+@media (min-width: 1441px) and (max-width: 1470px) {
+.top-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 8% !important;
+    flex-wrap: nowrap;
+}
+#supplierDropdownContainer {
+    margin-left: 19% !important;
+}
+#resetFilters{
+    left: 19%!important;
+}
+}
+@media (min-width: 1471px){
+.top-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 8% !important;
+    flex-wrap: nowrap;
+}
+#supplierDropdownContainer {
+    margin-left: 18% !important;
+}
+#resetFilters{
+    left: 19%!important;
+}
+}
+@media (min-width: 1701px) and (max-width:2000px) {
+.top-filters {
+    display: flex;
+    align-items: flex-end;
+    gap: 12% !important;
+    flex-wrap: nowrap;
+}
+#supplierDropdownContainer {
+    margin-left: 26% !important;
+}
+#resetFilters{
+    left: 19%!important;
+}
+}
+.breadcrumb {
+    justify-content: flex-start !important;
+    text-align: left !important;
+}
+.table-section {
+    margin-bottom: 40px;
+}
+.table-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    table-layout: fixed;
+}
+.custom-table th,
+.custom-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+.custom-table th {
+    background-color: #428BCA;
+    color: white;
+    text-align: center;
+}
+/* Keep header above */
+thead th.first-col {
+    z-index: 3;
+} 
+/* Variant col */
+.variant-col {
+    min-width: 100px;
+    text-align: center;
+}
+
+/* Total/Available columns */
+.total-col, .available-col {
+    min-width: 100px;
+    text-align: center;
+}
+
+.top-filters > div:last-child {
+    margin-left: auto;
+}
+.top-filters .form-control {
+    min-width: 250px;
+}
+.note-box {
+    background-color: #ffe5dc;
+    border-radius: 8px;
+    padding: 20px 25px;
+    border-left: 6px solid #f47c6b;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.note-box h4 {
+    margin-top: 0;
+    color: #333;
+    font-weight: 600;
+}
+
+.note-box ol {
+    margin-top: 10px;
+    padding-left: 18px;
+}
+
+.note-box li {
+    margin-bottom: 6px;
+}
+#resetFilters:disabled {
+    background-color: #cccccc !important;
+    border-color: #cccccc !important;
+    color: #666666 !important;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+td.total-qty.total-col{
+    height: 30px;
+    width: 100%;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    box-sizing: border-box;
+    font-size: 13px;
+    padding: 2px 4px;
+}
+td.available-qty.available-col{
+    height: 30px;
+    width: 100%;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    box-sizing: border-box;
+    font-size: 13px;
+    padding: 2px 4px;
+}
+td.variant-col{
+    height: 30px;
+    width: 100%;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    box-sizing: border-box;
+    font-size: 13px;
+    padding: 2px 4px;
+}
+label#total_order_qty_label{
+   height: 30px;
+    width: 100%;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    box-sizing: border-box;
+    font-size: 13px;
+    padding: 2px 4px;
+}
